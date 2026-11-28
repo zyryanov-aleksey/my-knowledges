@@ -74,6 +74,8 @@ agent-desc: "
 │   └── ..Exception.java
 ├── utils/                          # Вспомогательные функции
 │   └── ..Util.java
+├── health/                         # Проверка жизнеспособности и здоровья приложения
+│   └── .java
 └── ..Application.java
 ```
 
