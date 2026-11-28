@@ -28,6 +28,10 @@ agent-desc: "
 Как даолжна выглядеть идеальная архитектура:
 
 ```
+├── configuration/                  # Spring-конфигурация и настройки
+│   ├── properties/                 # настройки переменных окружения
+│   │   └── ..Properties.java    
+│   └── ..Configuration.java  
 ├── rest/                           # REST-контракт и Dto
 │   ├── dto/                        # Dto
 │   │   └── ..Dto.java
@@ -62,11 +66,7 @@ agent-desc: "
 │   └── const/                      # Константы, енамы
 │       └── ..Enum.java
 ├── mapper/                         # Преобразования Dto, protobuf и внутренних моделей
-│   └── ..Mapper.java
-├── configuration/                  # Spring-конфигурация и настройки
-│   ├── properties/                 # настройки переменных окружения
-│   │   └── ..Properties.java    
-│   └── ..Configuration.java     
+│   └── ..Mapper.java   
 ├── scheduler/                      # Запуск задач по расписанию
 │   └── ..Scheduler.java
 ├── batch/                          # Задачи Spring Batch
