@@ -29,15 +29,23 @@ agent-desc: "
 
 ```
 ├── rest/                           # REST-контракт и Dto
-│   ├── dto                         # Dto
+│   ├── dto/                        # Dto
 │   │   └── ..Dto.java
-│   ├── restcontroller/             # REST-контроллеры, обработчики ошибок
+│   ├── controller/                 # REST-контроллеры, обработчики ошибок
 │   │   ├── ..RestController.java
 │   │   └── ..RestExceptionHandler.java
 │   └── ..RestApi.java              # REST-контракт
 ├── grpc/                           # gRPC-контроллеры/хендлеры, обработчики ошибок
 │   ├── ..GrpcHandler.java
 │   └── ..GrpcExceptionHandler.java
+├── jms/                            # Jms слушатели/листенеры, ДТО событий
+│   ├── dto/
+│   │   └── ..EventDto.java
+│   └── ..JmsListener.java
+├── kafka/                           # Kafka слушатели/листенеры, ДТО событий
+│   ├── dto/
+│   │   └── ..EventDto.java
+│   └── ..KafkaListener.java
 ├── service/                        # сервисы с бизнес-логикой (бизнес операции, валидации, оркестрации, и т.п.)
 │   ├── integration/                # интеграционные сервисы
 │   │   ├── ..IntegrationService.java
@@ -73,6 +81,8 @@ agent-desc: "
 
 ```
 RestController ──┐
+JmsListener ─────┤
+KafkaListener ───┤
 GrpcHandler ─────┤
 Scheduler ───────┼──> Service ──┬──> Repository
 Batch ───────────┘              └──> IntegrationService ──> IntegrationApi
