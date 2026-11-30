@@ -51,14 +51,14 @@ Spring Modulith / Modular Monolith;)
 │   │   ├── OrderStatusEnum.java
 │   │   ├── ..BatchReader.java                       # Все что угодно связанное со spring-batch, например Job, Step, Reader, Processor, Writer, etc
 │   │   └── OrderException.java
-│   ├── restapi/
+│   ├── rest/
 │   │   ├── dto/
 │   │   │   └── OrderDto.java
 │   │   ├── restcontroller/
 │   │   │   ├── OrderRestController.java
 │   │   │   └── OrderRestExceptionHandler.java
 │   │   └── OrderRestApi.java
-│   ├── grpchandler/
+│   ├── grpc/
 │   │   ├── OrderGrpcHandler.java
 │   │   └── OrderGrpcExceptionHandler.java
 │   ├── service/
@@ -194,7 +194,7 @@ Service, Repository, Entity и внутренние Mapper размещать
 
 - `..Exception` — именовать по причине ошибки.
 
-### restapi
+### rest
 
 - `..RestApi` — mappings, OpenAPI, транспортный контракт.
 - `..Dto` — предпочтительно record + Bean Validation.
@@ -203,7 +203,7 @@ Service, Repository, Entity и внутренние Mapper размещать
 - Контроллеры и обработчики — package-private.
 - Никакой бизнес-логики и транзакций.
 
-### grpchandler
+### grpc
 
 - `..GrpcHandler` — mapping Protobuf в Domain, вызов Service.
 - `..GrpcExceptionHandler` — конвертация Exception в gRPC Status.
