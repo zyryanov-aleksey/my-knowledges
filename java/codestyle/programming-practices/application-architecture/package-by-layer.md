@@ -51,14 +51,27 @@ agent-desc: "
 │   │   └── ..EventDto.java
 │   └── ..KafkaListener.java
 ├── service/                        # сервисы с бизнес-логикой (бизнес операции, валидации, оркестрации, и т.п.)
-│   ├── integration/                # интеграционные сервисы
+│   └── ..Service.java
+├── integration/                    # интеграционные сервисы
+│   ├── s3/
+│   │   └── ..S3Service.java
+│   ├── jms/
+│   │   ├── dto/
+│   │   │   └── ..EventDto.java
+│   │   └── ..JmsSender.java
+│   ├── rest/
+│   │   ├── dto/
+│   │   │   └── ..Dto.java
 │   │   ├── ..IntegrationService.java
 │   │   └── ..IntegrationApi.java
-│   └── ..Service.java
+│   └── grpc/
+│       └── ..GrpcIntegration.java
 ├── repository/                     # Доступ к БД, репозитории
 │   ├── ..JdbcRepository.java
 │   └── ..CrudRepository.java 
 ├── data/
+│   ├── dto/                        # Dto которое используется одновременно в Listener, Integration, Sender и тому подобных сервисах
+│   │   └── ..Dto.java   
 │   ├── domain/                     # Внутренняя модель
 │   │   └── ..Domain.java    
 │   ├── entity/                     # Модель хранения
