@@ -3,6 +3,7 @@ agent-desc: "
 Навигация по обязательным правилам написания и ревью кода на Java.
 Структура исходных файлов, форматирование, именование, языковые конструкции и документация.
 Организация пакетов в слоистой и модульной архитектуре.
+Интеграционное тестирование Java приложений через внешние точки входа с Testcontainers.
 "
 ---
 
@@ -12,8 +13,8 @@ agent-desc: "
 
 ### Архитектура приложения
 
-* [Слоистая архитектура](/java/codestyle/programming-practices/application-architecture/package-by-layer.md) описывает организацию пакетов по техническим слоям и направление зависимостей между ними.
-* [Модульная архитектура](/java/codestyle/programming-practices/application-architecture/packge-by-feature.md) описывает деление приложения на модули по функциям предметной области, публичные контракты модулей и правила их взаимодействия.
+* [Слоистая архитектура](/java/codestyle/programming-practices/application-architecture/package-by-layer.md) описывает организацию пакетов по техническим слоям, размещение слушателей JMS и Kafka, внешних интеграций и общих DTO, а также направление зависимостей.
+* [Модульная архитектура](/java/codestyle/programming-practices/application-architecture/packge-by-feature.md) описывает деление приложения на модули по функциям предметной области, устройство публичного API модуля, владение данными и межмодульное взаимодействие.
 
 ### Структура исходного файла
 
@@ -53,6 +54,10 @@ agent-desc: "
 * [Проверки на `null` и аннотации nullability](/java/codestyle/programming-practices/nullsafety/nullsafety.md)
 * [Логирование](/java/codestyle/programming-practices/logging.md)
 * [Утилитарные классы](/java/codestyle/programming-practices/utility-classes.md)
+
+### Тестирование
+
+* [Правила написания тестов](/java/codestyle/programming-practices/testing.md) описывают проверку поведения приложения через внешние точки входа, запуск окружения с Testcontainers и оформление тестов.
 
 ### Комментарии и документация
 
