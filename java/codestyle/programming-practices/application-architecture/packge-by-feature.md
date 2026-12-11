@@ -41,52 +41,27 @@ Spring Modulith / Modular Monolith;)
 │   ├── OrderResponseModuleData.java            # Публичная модель ответа
 │   ├── OrderModuleEventData.java               # Публичное бизнес-событие
 │   ├── OrderModuleException.java               # Публичное исключение для обработки
-│   ├── domain/                                 # Бизнес-ядро модуля
-│   │   ├── OrderService.java
-│   │   ├── OrderJdbcRepository.java
-│   │   ├── OrderCrudRepository.java
-│   │   ├── OrderEntity.java
-│   │   ├── OrderMapper.java
-│   │   ├── OrderDetailsDomain.java
-│   │   ├── OrderStatusEnum.java
-│   │   ├── ..BatchReader.java                       # Все что угодно связанное со spring-batch, например Job, Step, Reader, Processor, Writer, etc
-│   │   └── OrderException.java
-│   ├── rest/
-│   │   ├── dto/
-│   │   │   └── OrderDto.java
-│   │   ├── restcontroller/
-│   │   │   ├── OrderRestController.java
-│   │   │   └── OrderRestExceptionHandler.java
-│   │   └── OrderRestApi.java
-│   ├── grpc/
-│   │   ├── OrderGrpcHandler.java
-│   │   └── OrderGrpcExceptionHandler.java
-│   ├── service/
-│   │   └── integration/
-│   │       ├── OrderIntegrationService.java
-│   │       └── OrderIntegrationApi.java
-│   ├── mapper/                                 # Транспортные мапперы
-│   │   └── OrderRestMapper.java
-│   ├── configuration/
-│   │   ├── properties/
-│   │   │   └── OrderProperties.java
-│   │   └── OrderConfiguration.java
-│   ├── scheduler/
-│   │   └── OrderScheduler.java
-│   └── utils/
+│   ├── service/                                # внутренняя реализация модуля (соответсвие package-by-layer архитектуре)
+│   │   └── ...
+│   ├── http/                                   # http обработчики (соответсвие package-by-layer архитектуре)
+│   │   └── ...
+│   ├── repository/                             # grpc обработчики (соответсвие package-by-layer архитектуре)
+│   │   └── ...
+│   └── *и другие основные пакеты*              # структура всех внутренних пакетов реализации должна соответсвовать package-by-layer архитектуре
+│       └── ...
 ├── ../
 │   ├── ..ModuleApi.java
 │   ├── ..ModuleDto.java
 │   ├── ..ModuleEventDto.java
-│   └── domain/
+│   └── service/
 │       └── ...
 ├── customer/
 │   ├── CustomerModuleApi.java
-│   └── domain/
+│   └── service/
 │       └── ...
 ├── shared/                           # Общие технические компоненты
 ├── configuration/                    # Глобальная Spring-конфигурация
-└── Application.java
+└── ..Application.java
 ```
 
 
@@ -127,7 +102,9 @@ order.domain.OrderService
 - Дополнительные `@Enable*` и настройки — в Configuration.
 - Без бизнес-логики.
 
-### Module root / ModuleApi
+### Корень модуля или ..ModuleApi
+
+#### Корневой пакет - api модуля
 
 - `..ModuleApi` — публичный межмодульный контракт (фасад).
 - Вход/выход: публичные `..EventModuleData`, `..ModuleData`, `..ModuleException`.
@@ -135,98 +112,72 @@ order.domain.OrderService
 - Не создавать Interface + Impl без необходимости.
 - В корне модуля размещать только публичный контракт, его модели и бизнес-события.
 - Не создавать ModuleApi, если отсутствуют внешние потребители модуля.
+  
+Основные сущности модуля:
 
-### domain
+##### ..ModuleApi
 
-Бизнес-ядро модуля.
+Точка входа в модуль - принимает входящие запросы из дргуих модулей посредством синхронных и асинхронных вызовов.
 
-Service, Repository, Entity и внутренние Mapper размещать
-в одном Java-пакете для package-private инкапсуляции.
+- синхронные публичные методы
+- асинхронные методы, помеченные как @ApplicationModuleListener
+  - Каждый асинхронный метод должен иметь свой Executor pool
 
-#### Service
+Структура ..ModuleApi:
 
-- `..Service` — бизнес-операции, валидации, оркестрация.
-- Транзакционные границы (`@Transactional`).
-- Вход/выход: Domain-объекты.
-- Constructor injection, зависимости `private final`.
-- Конструкторы — package-private.
-- Public-методы — только для вызовов из других пакетов своего модуля.
-- Не создавать Interface + Impl без необходимости.
-- Не удерживать DB-транзакцию во время сетевых вызовов без обоснования.
+```java
+@Slf4j
+@Component
+@RequiredArgsConstructor(access = PACKAGE)
+public class OrderModuleApi {
 
-#### Repository
+    private final BiometryTemplateResultService templateResultService;
+    
+    @ApplicationModuleListener
+    @Async(BiometryAdditionListenerExecutorConfiguration.CREATE_ORDER_LISTENER_EXECUTOR)
+    public void createOrder(CreateOrderModuleEventData event) {
+        log.debug("Начало работы createOrder с параметрами: event = {}", event);
 
-- `..JdbcRepository`, `..CrudRepository` — package-private.
-- SQL, JPQL, CRUD, projections.
-- Возвращать Entity или внутренние read models.
-- Без бизнес-логики и бизнес-транзакционных границ.
-- Каждый модуль владеет своими репозиториями.
-- Не переиспользовать Repository между модулями.
-- Не раскрывать Repository через публичные методы Service или ModuleApi.
-- Не выносить Repository в отдельный пакет, если это требует public.
+        Assert.notNull(event, "Результат экстракции не должен быть null");
+        orderCreationService.create(event);
+    }
 
-#### Entity
+}
+```
 
-- `..Entity` - package-private модель хранения.
-- Межмодульные связи хранить через идентификаторы.
 
-#### Domain
+##### ..ModuleData 
 
-- `..Domain` — внутренняя бизнес-модель.
-- Использовать Lombok, Builder.
-- Предпочитать иммутабельные модели.
-- Package-private по умолчанию.
+Данные, которые используются для взаимодействия между сервисами (public records)
 
-#### Mapper
+Имена должна заканчиваться на: `..RequestModuleData`, `..ResponseModuleData`, `..ModuleData`)
 
-- `..Mapper` - package-private для внутренних преобразований.
-- Domain ↔ Entity.
-- MapStruct или ручной mapping.
-- Без бизнес-логики, I/O и side effects.
+##### ..ModuleEventData
 
-#### Const / Enum
+Данные, которые используются для **асинхронного** взаимодействия между сервисами (public records)
 
-- `..Enum`, `..Const` — минимально необходимая visibility.
-- Локальные константы — private static final в классе-владельце.
-- Не хранить конфигурацию окружения.
+Имена должна заканчиваться на: `..ModuleEventData`
 
-#### Exception
+##### ..ModuleException
 
-- `..Exception` — именовать по причине ошибки.
+Ошибки, которые возникают в результате работы **синхронного** метода модуя.
 
-### rest
+Имена должны заканчиваться на `..ModuleException`
 
-- `..RestApi` — mappings, OpenAPI, транспортный контракт.
-- `..Dto` — предпочтительно record + Bean Validation.
-- `..RestController` — mapping, вызов Service, формирование ответа.
-- `..RestExceptionHandler` — конвертация Exception в HTTP response.
-- Контроллеры и обработчики — package-private.
-- Никакой бизнес-логики и транзакций.
+#### Основные пакеты
 
-### grpc
+Основные пакеты: `service`, `repository`, `http`, `grpc`, и тому подобные. Должны соответсвовать структуре package-by-layer описанной в [package-by-layer.md](/java/codestyle/programming-practices/application-architecture/package-by-layer.md)
 
-- `..GrpcHandler` — mapping Protobuf в Domain, вызов Service.
-- `..GrpcExceptionHandler` — конвертация Exception в gRPC Status.
-- Минимально необходимая visibility.
-- Никакой бизнес-логики и транзакций.
+### shared модуль
 
-### service/integration
+- Только действительно общие технические компоненты.
+- Без бизнес-логики отдельных модулей.
+- Без общих бизнес-репозиториев, Entity и Service.
+- Shared не должен зависеть от бизнес-модулей.
+- Не выносить компонент в shared только из-за похожего кода.
+- структуру внутри shared пакета реализовывать по правилам архитектуры [package-by-layer.md](/java/codestyle/programming-practices/application-architecture/package-by-layer.md)
 
-- `..IntegrationApi` — технический контракт внешней системы, package-private, если позволяет framework.
-- `..IntegrationService` — адаптация внешнего контракта, mapping, error handling.
-- Использовать IntegrationApi только через IntegrationService.
-- Timeout, retry, idempotency.
-- Не раскрывать внешние транспортные модели за пределами адаптера.
-
-### mapper
-
-- Транспортные преобразования.
-- Dto ↔ Domain.
-- Protobuf ↔ Domain.
-- Не обращаться к Entity и Repository.
-- Без бизнес-логики, I/O и side effects.
-
-### configuration / configuration/properties
+### configuration модуль (+configuration/properties)
 
 - Bean definitions, `@Enable*`, инфраструктурные настройки.
 - `@ConfigurationProperties` + validation.
@@ -235,53 +186,12 @@ Service, Repository, Entity и внутренние Mapper размещать
 - Не хардкодить параметры окружения и секреты.
 - Без бизнес-логики.
 
-### scheduler
-
-- Обращение из `@Scheduled` метода в Service своего модуля.
-- Cron/interval — в Properties.
-- Учитывать concurrency, distributed locking, idempotency.
-
-### utils
-
-- Stateless технические функции.
-- Без бизнес-логики и зависимостей от компонентов приложения.
-- Не выносить локальные функции в utils без необходимости.
-
-### shared
-
-- Только действительно общие технические компоненты.
-- Без бизнес-логики отдельных модулей.
-- Без общих бизнес-репозиториев, Entity и Service.
-- Shared не должен зависеть от бизнес-модулей.
-- Не выносить компонент в shared только из-за похожего кода.
 
 ## Visibility / Access modifiers
 
 Инкапсуляция на уровне Java обязательна.
 
-### Правила visibility
-
-| Компонент          | Класс/Interface | Конструктор     | Методы              |
-|--------------------|-----------------|-----------------|---------------------|
-| ModuleApi          | public          | package-private | public / private    |
-| Service            | package-private*| package-private | package-private*    |
-| CrudRepository     | package-private | —               | public (interface)  |
-| JdbcRepository     | package-private | package-private | package-private     |
-| Entity             | package-private | protected (JPA) | minimum necessary   |
-| Internal Domain    | package-private*| minimum necessary| minimum necessary  |
-| Internal Mapper    | package-private | package-private | package-private*    |
-| RestController     | package-private | package-private | package-private*    |
-| RestApi            | public*         | —               | public (interface)  |
-| Dto                | package-private*| minimum necessary| —                  |
-| GrpcHandler        | package-private*| package-private | public*             |
-| IntegrationService | public*         | package-private | public*             |
-| IntegrationApi     | package-private*| —               | public (interface)  |
-| Configuration      | package-private | package-private | package-private*    |
-| ExceptionHandler   | package-private | package-private | package-private*    |
-| Scheduler          | package-private | package-private | package-private*    |
-
-* Расширять visibility только при необходимости межпакетного доступа
-  или согласно требованиям framework.
+Все верхние классы модуля (ModuleData, ModuleApi, и т.д.) должны быть публичными и неизменяемыми, все внутрении реализации должны быть максимально скрытыми, насколько это возможно (следовать рекомендациям package-by-layer)
 
 ## Владение данными
 
