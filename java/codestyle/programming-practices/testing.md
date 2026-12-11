@@ -42,7 +42,7 @@ agent-desc: "
 
 Как правильно оформлять тесты:
 
-- Паттерн именования тестовых классов: *Имя контроллера*GrpcControllerTest, пример: CreateOrderGrpcControllerTest
+- Паттерн именования тестовых классов: `ИмяКонтроллера+GrpcControllerTest`, пример: CreateOrderGrpcControllerTest
 - Паттерн именования тестов Method_Should_When, пример - `deleteBiometry_shouldThrowException_whenIdNotExists`
 - @DisplayName обязателен у каждого теста с его описанием, описание должно содержать:
   - описание бизнес процесса
